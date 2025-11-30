@@ -737,26 +737,20 @@
         }
 
         function updateCountdown() {
-            const now = new Date();
-            const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-            const departureMidnight = new Date(departureDate.getFullYear(), departureDate.getMonth(), departureDate.getDate());
-
-            const diffTime = departureMidnight - todayMidnight;
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            // Calcul basé sur les cases cochées (Gamification demandé par l'utilisateur)
+            // On compte combien de jours il y a au total, et on soustrait ceux qui sont cochés.
+            const totalDays = Math.round((departureDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+            const remainingDays = totalDays - checkedDays.length;
 
             const dodosEl = document.getElementById('dodos-number');
             const textContainer = document.getElementById('countdown-text');
 
-            // Correction : On affiche toujours le compte à rebours ou "0"
-            // On ne remplace PAS par le message final ici pour éviter le bug "texte en continu"
-
             textContainer.style.display = 'block';
-            if (diffDays <= 0) {
+            if (remainingDays <= 0) {
                 dodosEl.textContent = "0";
-                // Optionnel : changer le texte "dodos" par "C'est aujourd'hui !"
                 document.querySelector('.dodos-label:last-child').textContent = "dodos ! C'est le jour J !";
             } else {
-                dodosEl.textContent = diffDays;
+                dodosEl.textContent = remainingDays;
                 document.querySelector('.dodos-label:last-child').textContent = "dodos avant le départ !";
             }
         }
@@ -766,24 +760,12 @@
             listEl.innerHTML = '';
 
             const tempDate = new Date(startDate);
-            // const now = new Date();
-            // const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-            const optionsDay = {
-                weekday: 'long'
-            };
-            const optionsDate = {
-                day: 'numeric',
-                month: 'long'
-            };
+            const optionsDay = { weekday: 'long' };
+            const optionsDate = { day: 'numeric', month: 'long' };
 
             while (tempDate <= departureDate) {
                 const dateStr = tempDate.toISOString().split('T')[0];
                 const isChecked = checkedDays.includes(dateStr);
-
-                // Modification : On autorise le clic même pour les jours futurs
-                // const isFuture = tempDate > todayMidnight;
-                // const isLocked = isFuture;
 
                 const li = document.createElement('li');
                 li.className = `calendar-day ${isChecked ? 'checked' : ''}`;
@@ -793,18 +775,18 @@
                 const dayNameCap = dayName.charAt(0).toUpperCase() + dayName.slice(1);
 
                 li.innerHTML = `
-                    <div class="day-info">
-                        <span class="day-name">${dayNameCap}</span>
-                        <span class="day-date">${dateText}</span>
-                    </div>
-                    <div class="checkbox-wrapper">
-                        <input type="checkbox"
-                            ${isChecked ? 'checked' : ''}
-                            onchange="handleCheck(this, '${dateStr}', event)"
-                        >
-                        <span class="checkmark"></span>
-                    </div>
-                `;
+                <div class="day-info">
+                    <span class="day-name">${dayNameCap}</span>
+                    <span class="day-date">${dateText}</span>
+                </div>
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" 
+                        ${isChecked ? 'checked' : ''} 
+                        onchange="handleCheck(this, '${dateStr}', event)"
+                    >
+                    <span class="checkmark"></span>
+                </div>
+            `;
 
                 listEl.appendChild(li);
                 tempDate.setDate(tempDate.getDate() + 1);
@@ -820,14 +802,11 @@
                     checkedDays.push(dateStr);
                     li.classList.add('checked');
 
-                    // Effets seulement quand on coche
                     createParticles(event.clientX, event.clientY);
                     if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
 
-                    // VÉRIFICATION : EST-CE QUE TOUTES LES CASES SONT COCHÉES ?
-                    // On calcule le nombre total de jours attendus
+                    // VÉRIFICATION : TOUTES LES CASES COCHÉES ?
                     const totalDays = Math.round((departureDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
-
                     if (checkedDays.length === totalDays) {
                         triggerCelebration();
                     }
@@ -840,6 +819,7 @@
 
             saveState();
             updatePlanePosition();
+            updateCountdown(); // Mise à jour du compteur
         };
 
         function updatePlanePosition() {
