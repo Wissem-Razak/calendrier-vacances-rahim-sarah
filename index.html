@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>En route pour la Guadeloupe ! ✈️</title>
+    <!-- Import de police Google Fonts pour un style plus ludique -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* 
+         * STYLE GLOBAL & THÈME ANIMÉ
+         */
+        :root {
+            --color-bg-start: #4FC3F7;
+            --color-bg-end: #81D4FA;
+            --color-card: rgba(255, 255, 255, 0.95);
+            --color-text: #37474F;
+            --color-primary: #FF6F00;
+            /* Orange vif */
+            --color-secondary: #0288D1;
+            /* Bleu vacances */
+            --color-success: #4CAF50;
+            /* Vert validation */
+            --color-accent: #FFD700;
+            /* Jaune soleil */
+            --font-heading: 'Fredoka One', cursive;
+            --font-body: 'Nunito', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            /* Fond animé dégradé */
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--color-text);
+        }
+
+        @keyframes gradientBG {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: var(--font-heading);
+            text-align: center;
+            margin: 0.5em 0;
+            color: var(--color-secondary);
+            text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.5);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            animation: floatTitle 3s ease-in-out infinite;
+        }
+
+        @keyframes floatTitle {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* CONTENEUR PRINCIPAL */
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--color-card);
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            box-sizing: border-box;
+            border: 8px solid rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 1. COMPTE À REBOURS (DODOS) */
+        .countdown-section {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #FFF9C4 0%, #FFECB3 100%);
+            border-radius: 25px;
+            margin-bottom: 30px;
+            border: 4px dashed var(--color-primary);
+            box-shadow: inset 0 0 20px rgba(255, 241, 118, 0.5);
+            transform: rotate(-1deg);
+            transition: transform 0.3s;
+        }
+
+        .countdown-section:hover {
+            transform: rotate(0deg) scale(1.02);
+        }
+
+        .dodos-count {
+            font-family: var(--font-heading);
+            font-size: 4rem;
+            color: var(--color-primary);
+            display: block;
+            margin: 10px 0;
+            text-shadow: 3px 3px 0px #FFF, 5px 5px 10px rgba(0, 0, 0, 0.1);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .dodos-label {
+            font-size: 1.5rem;
+            color: var(--color-secondary);
+            font-weight: bold;
+        }
+
+        /* 2. CALENDRIER */
+        .calendar-section {
+            margin-bottom: 30px;
+        }
+
+        .calendar-list {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .calendar-day {
+            background: #F1F8E9;
+            border-radius: 18px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            /* Effet rebond */
+            border: 3px solid #C5E1A5;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            cursor: default;
+        }
+
+        .calendar-day:hover:not(.locked) {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .calendar-day.checked {
+            background: #C8E6C9;
+            /* Vert clair validé */
+            border-color: var(--color-success);
+            transform: scale(1);
+        }
+
+        .calendar-day.locked {
+            opacity: 0.6;
+            background: #ECEFF1;
+            border-color: #CFD8DC;
+            cursor: not-allowed;
+            filter: grayscale(0.8);
+        }
+
+        .day-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .day-name {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            color: var(--color-secondary);
+        }
+
+        .day-date {
+            font-size: 1.1rem;
+            color: #546E7A;
+            font-weight: bold;
+        }
+
+        /* Checkbox personnalisée */
+        .checkbox-wrapper {
+            position: relative;
+            width: 50px;
+            height: 50px;
+        }
+
+        .checkbox-wrapper input {
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            z-index: 2;
+            position: absolute;
+        }
+
+        .checkmark {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 50px;
+            width: 50px;
+            background-color: #fff;
+            border-radius: 50%;
+            border: 4px solid var(--color-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .checkbox-wrapper input:checked~.checkmark {
+            background-color: var(--color-success);
+            border-color: var(--color-success);
+            transform: rotate(360deg) scale(1.1);
+        }
+
+        .checkmark:after {
+            content: "✔";
+            color: white;
+            font-size: 30px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .checkbox-wrapper input:checked~.checkmark:after {
+            display: block;
+            animation: checkPop 0.3s ease-out forwards;
+        }
+
+        @keyframes checkPop {
+            0% {
+                transform: scale(0);
+            }
+
+            80% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* 3. CARTE ET AVION */
+        .map-section {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(to bottom, #4FC3F7 0%, #0288D1 100%);
+            border-radius: 25px;
+            overflow: hidden;
+            border: 6px solid #B3E5FC;
+            margin-top: 20px;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Terres */
+        .land {
+            position: absolute;
+            background-color: #81C784;
+            border-radius: 50%;
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .land.france {
+            width: 80px;
+            height: 80px;
+            left: 10%;
+            top: 30%;
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            background-color: #66BB6A;
+        }
+
+        .label-france {
+            position: absolute;
+            left: 10%;
+            top: 65%;
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .land.guadeloupe {
+            width: 40px;
+            height: 40px;
+            right: 10%;
+            top: 50%;
+            border-radius: 50%;
+            background-color: #FFA726;
+            /* Un peu plus tropical */
+        }
+
+        .label-guadeloupe {
+            position: absolute;
+            right: 5%;
+            top: 70%;
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* Trajet */
+        .path-line {
+            position: absolute;
+            top: 45%;
+            left: 15%;
+            right: 15%;
+            height: 4px;
+            background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8) 15px, transparent 15px, transparent 30px);
+            opacity: 0.6;
+            border-radius: 2px;
+        }
+
+        /* Avion */
+        .plane-wrapper {
+            position: absolute;
+            top: 35%;
+            left: 10%;
+            z-index: 10;
+            transition: left 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+            /* L'avion lui-même bouge de haut en bas */
+        }
+
+        .plane-icon {
+            font-size: 3.5rem;
+            display: block;
+            filter: drop-shadow(4px 8px 10px rgba(0, 0, 0, 0.3));
+            animation: planeBob 2s ease-in-out infinite;
+        }
+
+        @keyframes planeBob {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-10px) rotate(2deg);
+            }
+        }
+
+        /* Nuages animés */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50px;
+            animation: floatCloud 25s infinite linear;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .cloud::after,
+        .cloud::before {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+
+        .cloud:nth-child(1) {
+            width: 100px;
+            height: 40px;
+            top: 15%;
+            left: -20%;
+            animation-duration: 30s;
+        }
+
+        .cloud:nth-child(1)::after {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 15px;
+        }
+
+        .cloud:nth-child(1)::before {
+            width: 40px;
+            height: 40px;
+            top: -15px;
+            left: 50px;
+        }
+
+        .cloud:nth-child(2) {
+            width: 120px;
+            height: 50px;
+            top: 60%;
+            left: -20%;
+            animation-duration: 40s;
+            animation-delay: 5s;
+        }
+
+        .cloud:nth-child(2)::after {
+            width: 60px;
+            height: 60px;
+            top: -30px;
+            left: 20px;
+        }
+
+        .cloud:nth-child(2)::before {
+            width: 50px;
+            height: 50px;
+            top: -20px;
+            left: 60px;
+        }
+
+        @keyframes floatCloud {
+            from {
+                transform: translateX(-150px);
+            }
+
+            to {
+                transform: translateX(900px);
+            }
+        }
+
+        /* Éléments flottants décoratifs (background) */
+        .floating-emoji {
+            position: fixed;
+            font-size: 3rem;
+            opacity: 0.3;
+            z-index: -1;
+            animation: floatEmoji 10s ease-in-out infinite;
+        }
+
+        .emoji-1 {
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .emoji-2 {
+            top: 20%;
+            right: 10%;
+            animation-delay: 2s;
+            font-size: 4rem;
+        }
+
+        .emoji-3 {
+            bottom: 15%;
+            left: 15%;
+            animation-delay: 4s;
+        }
+
+        .emoji-4 {
+            bottom: 25%;
+            right: 5%;
+            animation-delay: 1s;
+            font-size: 2.5rem;
+        }
+
+        @keyframes floatEmoji {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(10deg);
+            }
+        }
+
+        /* Particules */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: particleFade 1s ease-out forwards;
+            font-size: 1.5rem;
+            z-index: 100;
+        }
+
+        @keyframes particleFade {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .dodos-count {
+                font-size: 3rem;
+            }
+
+            .day-name {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* 4. POPUP CÉLÉBRATION */
+        .celebration-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            /* Fond sombre semi-transparent */
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .celebration-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .popup-card {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 90%;
+            width: 500px;
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 5px solid var(--color-accent);
+            position: relative;
+            z-index: 2002;
+        }
+
+        .celebration-overlay.active .popup-card {
+            transform: scale(1);
+        }
+
+        .celebration-title {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .celebration-text {
+            font-size: 1.2rem;
+            color: var(--color-text);
+            margin-bottom: 30px;
+        }
+
+        .big-plane {
+            font-size: 6rem;
+            display: block;
+            margin: 20px auto;
+            animation: planeBob 2s ease-in-out infinite;
+        }
+
+        .close-btn {
+            background: var(--color-success);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            font-family: var(--font-heading);
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.05);
+            background: #43A047;
+        }
+
+        /* Feux d'artifice (canvas) - derrière la popup */
+        #fireworks-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2001;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Décorations d'arrière-plan -->
+    <div class="floating-emoji emoji-1">☀️</div>
+    <div class="floating-emoji emoji-2">🌴</div>
+    <div class="floating-emoji emoji-3">🐬</div>
+    <div class="floating-emoji emoji-4">🍦</div>
+
+    <!-- POPUP DE CÉLÉBRATION -->
+    <div id="celebration-overlay" class="celebration-overlay">
+        <canvas id="fireworks-canvas"></canvas>
+        <div class="popup-card">
+            <div class="celebration-title">🎉 C'EST LES VACANCES !!! ✈️</div>
+            <div class="big-plane">✈️</div>
+            <p class="celebration-text">Bravo Rahim et Sarah !<br>Vous avez coché toutes les cases !<br>Préparez vos
+                valises pour la Guadeloupe ! 🧳🌴</p>
+            <button class="close-btn" onclick="closeCelebration()">YOOOOUPI !!!</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>☀️ Vacances de Rahim & Sarah 🌴</h1>
+        </header>
+
+        <!-- SECTION 1: COMPTE À REBOURS -->
+        <section class="countdown-section">
+            <div id="countdown-text">
+                <span class="dodos-label">Encore</span>
+                <span class="dodos-count" id="dodos-number">...</span>
+                <span class="dodos-label">dodos avant le départ !</span>
+            </div>
+            <!-- Le message final ne s'affiche plus ici automatiquement -->
+        </section>
+
+        <!-- SECTION 2: CALENDRIER -->
+        <section class="calendar-section">
+            <h2>📅 Calendrier de l'Avent</h2>
+            <ul class="calendar-list" id="calendar-list">
+                <!-- Les jours seront générés ici par JS -->
+            </ul>
+        </section>
+
+        <!-- SECTION 3: CARTE -->
+        <section class="map-section">
+            <div class="cloud"></div>
+            <div class="cloud"></div>
+
+            <div class="land france"></div>
+            <div class="label-france">France</div>
+
+            <div class="path-line"></div>
+
+            <div class="land guadeloupe"></div>
+            <div class="label-guadeloupe">Guadeloupe</div>
+
+            <!-- Wrapper pour l'avion pour gérer la position X indépendamment de l'animation Y -->
+            <div class="plane-wrapper" id="plane">
+                <div class="plane-icon">✈️</div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /**
+         * CONFIGURATION
+         */
+        const CURRENT_YEAR = 2025;
+        const START_MONTH = 11; // Décembre
+        const START_DAY = 1;
+
+        const DEPARTURE_MONTH = 11;
+        const DEPARTURE_DAY = 5;
+
+        const startDate = new Date(CURRENT_YEAR, START_MONTH, START_DAY);
+        const departureDate = new Date(CURRENT_YEAR, DEPARTURE_MONTH, DEPARTURE_DAY);
+
+        const STORAGE_KEY = 'vacation_calendar_rahim_sarah_2025_v2'; // Nouvelle clé pour éviter conflits v1
+
+        let checkedDays = [];
+        let fireworksInterval;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            updateCountdown();
+            renderCalendar();
+            updatePlanePosition();
+            setInterval(updateCountdown, 60000);
+        });
+
+        function loadState() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    checkedDays = JSON.parse(stored);
+                } catch (e) {
+                    console.error("Erreur lecture sauvegarde", e);
+                    checkedDays = [];
+                }
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedDays));
+        }
+
+        function updateCountdown() {
+            const now = new Date();
+            const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const departureMidnight = new Date(departureDate.getFullYear(), departureDate.getMonth(), departureDate.getDate());
+
+            const diffTime = departureMidnight - todayMidnight;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            const dodosEl = document.getElementById('dodos-number');
+            const textContainer = document.getElementById('countdown-text');
+
+            // Correction : On affiche toujours le compte à rebours ou "0"
+            // On ne remplace PAS par le message final ici pour éviter le bug "texte en continu"
+
+            textContainer.style.display = 'block';
+            if (diffDays <= 0) {
+                dodosEl.textContent = "0";
+                // Optionnel : changer le texte "dodos" par "C'est aujourd'hui !"
+                document.querySelector('.dodos-label:last-child').textContent = "dodos ! C'est le jour J !";
+            } else {
+                dodosEl.textContent = diffDays;
+                document.querySelector('.dodos-label:last-child').textContent = "dodos avant le départ !";
+            }
+        }
+
+        function renderCalendar() {
+            const listEl = document.getElementById('calendar-list');
+            listEl.innerHTML = '';
+
+            const tempDate = new Date(startDate);
+            // const now = new Date();
+            // const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            const optionsDay = {
+                weekday: 'long'
+            };
+            const optionsDate = {
+                day: 'numeric',
+                month: 'long'
+            };
+
+            while (tempDate <= departureDate) {
+                const dateStr = tempDate.toISOString().split('T')[0];
+                const isChecked = checkedDays.includes(dateStr);
+
+                // Modification : On autorise le clic même pour les jours futurs
+                // const isFuture = tempDate > todayMidnight;
+                // const isLocked = isFuture;
+
+                const li = document.createElement('li');
+                li.className = `calendar-day ${isChecked ? 'checked' : ''}`;
+
+                const dayName = new Intl.DateTimeFormat('fr-FR', optionsDay).format(tempDate);
+                const dateText = new Intl.DateTimeFormat('fr-FR', optionsDate).format(tempDate);
+                const dayNameCap = dayName.charAt(0).toUpperCase() + dayName.slice(1);
+
+                li.innerHTML = `
+                    <div class="day-info">
+                        <span class="day-name">${dayNameCap}</span>
+                        <span class="day-date">${dateText}</span>
+                    </div>
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox"
+                            ${isChecked ? 'checked' : ''}
+                            onchange="handleCheck(this, '${dateStr}', event)"
+                        >
+                        <span class="checkmark"></span>
+                    </div>
+                `;
+
+                listEl.appendChild(li);
+                tempDate.setDate(tempDate.getDate() + 1);
+            }
+        }
+
+        window.handleCheck = function (checkbox, dateStr, event) {
+            const li = checkbox.closest('.calendar-day');
+
+            if (checkbox.checked) {
+                // Cocher
+                if (!checkedDays.includes(dateStr)) {
+                    checkedDays.push(dateStr);
+                    li.classList.add('checked');
+
+                    // Effets seulement quand on coche
+                    createParticles(event.clientX, event.clientY);
+                    if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
+
+                    // VÉRIFICATION : EST-CE QUE TOUTES LES CASES SONT COCHÉES ?
+                    // On calcule le nombre total de jours attendus
+                    const totalDays = Math.round((departureDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+
+                    if (checkedDays.length === totalDays) {
+                        triggerCelebration();
+                    }
+                }
+            } else {
+                // Décocher
+                checkedDays = checkedDays.filter(d => d !== dateStr);
+                li.classList.remove('checked');
+            }
+
+            saveState();
+            updatePlanePosition();
+        };
+
+        function updatePlanePosition() {
+            const totalDays = (departureDate - startDate) / (1000 * 60 * 60 * 24) + 1;
+            const checkedCount = checkedDays.length;
+
+            const minLeft = 10;
+            const maxLeft = 85;
+
+            let ratio = checkedCount / totalDays;
+            if (ratio > 1) ratio = 1;
+
+            const currentLeft = minLeft + (ratio * (maxLeft - minLeft));
+
+            const plane = document.getElementById('plane');
+            plane.style.left = currentLeft + '%';
+
+            // Rotation dynamique de l'avion
+            const planeIcon = plane.querySelector('.plane-icon');
+            if (ratio < 0.1) {
+                planeIcon.style.transform = 'rotate(-15deg)';
+            } else if (ratio > 0.9) {
+                planeIcon.style.transform = 'rotate(10deg)';
+            } else {
+                planeIcon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        /**
+         * Effet de particules (confettis simples) pour les cases
+         */
+        function createParticles(x, y) {
+            const colors = ['#FF6F00', '#0288D1', '#4CAF50', '#FFD700', '#FF4081'];
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                document.body.appendChild(particle);
+
+                const size = Math.random() * 10 + 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                particle.style.borderRadius = '50%';
+
+                // Direction aléatoire
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 100 + 50;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+
+                particle.style.setProperty('--tx', `${tx}px`);
+                particle.style.setProperty('--ty', `${ty}px`);
+
+                // Nettoyage
+                setTimeout(() => {
+                    particle.remove();
+                }, 1000);
+            }
+        }
+
+        /**
+         * CÉLÉBRATION FINALE
+         */
+        function triggerCelebration() {
+            const overlay = document.getElementById('celebration-overlay');
+            overlay.classList.add('active');
+            startFireworks();
+            if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+        }
+
+        window.closeCelebration = function () {
+            const overlay = document.getElementById('celebration-overlay');
+            overlay.classList.remove('active');
+            stopFireworks();
+        };
+
+        /**
+         * Système de feux d'artifice simple sur Canvas
+         */
+        function startFireworks() {
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let particles = [];
+
+            function createFirework() {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height / 2;
+                const colors = ['#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF', '#FFFFFF'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                for (let i = 0; i < 50; i++) {
+                    particles.push({
+                        x: x,
+                        y: y,
+                        vx: (Math.random() - 0.5) * 10,
+                        vy: (Math.random() - 0.5) * 10,
+                        alpha: 1,
+                        color: color
+                    });
+                }
+            }
+
+            function animate() {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.globalCompositeOperation = 'lighter';
+
+                particles.forEach((p, index) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.05; // Gravité
+                    p.alpha -= 0.01;
+
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = p.alpha;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (p.alpha <= 0) {
+                        particles.splice(index, 1);
+                    }
+                });
+
+                if (Math.random() < 0.05) createFirework();
+
+                fireworksInterval = requestAnimationFrame(animate);
+            }
+
+            createFirework();
+            animate();
+        }
+
+        function stopFireworks() {
+            cancelAnimationFrame(fireworksInterval);
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    </script>
+
+</body>
+
+</html>
